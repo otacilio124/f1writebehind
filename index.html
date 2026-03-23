@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>F1 Speed Test - Redis & Supabase</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+        }
+
+        .pista {
+            width: 900px;
+            height: 350px;
+            background: #333;
+            margin: 20px auto;
+            position: relative;
+            border-right: 10px dashed #fff;
+            border-left: 5px solid #555;
+        }
+
+        .carro {
+            width: 50px;
+            height: 30px;
+            position: absolute;
+            left: 0;
+            transition: left linear;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Cores das equipes */
+        .c1 {
+            top: 30px;
+            background: #e10600;
+        }
+
+        .c2 {
+            top: 90px;
+            background: #00d2be;
+        }
+
+        .c3 {
+            top: 150px;
+            background: #0600ef;
+        }
+
+        .c4 {
+            top: 210px;
+            background: #ff8700;
+        }
+
+        .c5 {
+            top: 270px;
+            background: #0090ff;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: #e10600;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #status {
+            margin-top: 20px;
+            color: #00ff00;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Simulação de Largada F1</h1>
+    <div class="pista">
+        <div id="car1" class="carro c1">VER</div>
+        <div id="car2" class="carro c2">HAM</div>
+        <div id="car3" class="carro c3">PER</div>
+        <div id="car4" class="carro c4">NOR</div>
+        <div id="car5" class="carro c5">ALO</div>
+    </div>
+    <button onclick="largada()">ACELERAR!</button>
+    <div id="status">Aguardando largada...</div>
+
+    <script>
+        const pilotos = ["Max Verstappen", "Lewis Hamilton", "Sergio Perez", "Lando Norris", "Fernando Alonso"];
+
+        async function largada() {
+            document.getElementById('status').innerText = "🏁 LARGADA DADA!";
+
+            for (let i = 1; i <= 5; i++) {
+                const tempo = (Math.random() * (2.5 - 1.8) + 1.8).toFixed(3); // Velocidades diferentes
+                const carro = document.getElementById(`car${i}`);
+
+                // Animação CSS
+                carro.style.transitionDuration = `${tempo}s`;
+                carro.style.left = "850px";
+
+                // Quando o carro cruza a linha (tempo da animação)
+                setTimeout(async () => {
+                    const res = await fetch('http://localhost:3000/registrar-chegada', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            carro_id: i,
+                            nome_piloto: pilotos[i - 1],
+                            tempo_volta: tempo
+                        })
+                    });
+                    console.log(`Carro ${i} salvo no Redis!`);
+                }, tempo * 1000);
+            }
+        }
+    </script>
+</body>
+
+</html>

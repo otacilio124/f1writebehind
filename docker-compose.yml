@@ -1,0 +1,17 @@
+services:
+  # Interface Visual para gerenciar o Redis Cloud
+  redis-insight:
+    image: redis/redis-stack:latest
+    container_name: f1-manager
+    ports:
+      - "8001:8001"
+    # Não precisamos do servidor local, apenas da ferramenta de visão
+
+    # Sua API que conectará na nuvem
+  app:
+    build: .
+    container_name: f1-api
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
